@@ -456,6 +456,36 @@ module.exports = function (css, options) {
 	}
 
 	/**
+	 * Parse container.
+	 */
+
+		function atcontainer() {
+			var pos = position();
+			var m = match(/^@container *([^{]+)/);
+	
+			if (!m) {
+				return;
+			}
+			var container = trim(m[1]);
+	
+			if (!open()) {
+				return error("@container missing '{'");
+			}
+	
+			var style = comments().concat(rules());
+	
+			if (!close()) {
+				return error("@container missing '}'");
+			}
+	
+			return pos({
+				container,
+				rules: style,
+				type: 'media',
+			});
+		}
+
+	/**
 	 * Parse paged media.
 	 */
 
@@ -618,7 +648,8 @@ module.exports = function (css, options) {
 			atnamespace() ||
 			atdocument() ||
 			atpage() ||
-			athost()
+			athost() ||
+			atcontainer()
 		);
 	}
 
